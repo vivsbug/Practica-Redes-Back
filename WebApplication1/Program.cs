@@ -7,8 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 var mongoSettings = new MongoDbSettings
 {
-    ConnectionString = builder.Configuration.GetConnectionString("MongoConnection"),
-    DatabaseName = builder.Configuration["MongoSettings:DatabaseName"]
+	ConnectionString = builder.Configuration.GetConnectionString("MongoConnection"),
+	DatabaseName = builder.Configuration["MongoSettings:DatabaseName"]
 };
 
 builder.Services.AddSingleton(mongoSettings);
@@ -21,6 +21,15 @@ builder.Services.AddScoped<PostLogInUseCase>();
 builder.Services.AddScoped<GetLogInsUseCase>();
 builder.Services.AddScoped<LogInPresenter>();
 
+// CORS para Angular en http://localhost:4200
+builder.Services.AddCors(options =>
+{
+	options.AddPolicy("AllowAngular",
+		policy => policy
+			.WithOrigins("http://localhost:4200")
+			.AllowAnyMethod()
+			.AllowAnyHeader());
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -30,14 +39,14 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+	app.UseSwagger();
+	app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
 
+
+app.UseCors("AllowAngular");
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
